@@ -1,0 +1,231 @@
+{% extends 'movies/base.html' %}
+{% block title %}Recommendations | Movie Diary{% endblock %}
+{% block extra_head %}
+    <style>
+        .movie-card {
+            background: var(--surface-dark); /* match homepage */
+            border: 2px solid var(--primary-purple); /* purple border */
+            border-radius: 20px; /* match homepage */
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4); /* match homepage */
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        .movie-card:hover, .movie-card:focus-within {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 40px rgba(187,134,252,0.3); /* purple glow */
+            border-color: var(--primary-purple);
+        }
+        .movie-poster { width: 100%; height: 350px; object-fit: cover; border-bottom: 2px solid #bb86fc; }
+        .movie-title { font-size: 1.4rem; font-weight: 800; color: #bb86fc; margin-bottom: 8px; letter-spacing: 0.01em; line-height: 1.4; text-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+        .badge-genre { background: #333; color: #bb86fc; margin-right: 4px; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.01em; padding: 0.2em 0.7em; border-radius: 8px; }
+        .rec-grid { display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center; }
+        .rec-card { width: 270px; }
+        .loader { border: 6px solid #232323; border-top: 6px solid #bb86fc; border-radius: 50%; width: 48px; height: 48px; animation: spin 1s linear infinite; margin: 40px auto; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .empty-msg { color: #bb86fc; font-size: 1.3rem; text-align: center; margin: 40px 0; font-weight: 700; letter-spacing: 0.01em; }
+    </style>
+{% endblock %}
+{% block content %}
+<div class="container">
+    <h2 class="text-center mb-4" style="color:#bb86fc;">Recommended For You</h2>
+    
+    <!-- Show initial state based on backend data -->
+    {% if insufficient_data %}
+    <div class="alert alert-info text-center" style="background-color: #2a2a2a; border: 2px solid #bb86fc; color: #e0e0e0;">
+        <h4 style="color: #bb86fc; margin-bottom: 1rem;">Almost Ready for Personalized Recommendations!</h4>
+        <p style="font-size: 1.1rem; margin-bottom: 1rem;">
+            You've watched <strong style="color: #bb86fc;">{{ watched_movies_count }}</strong> movies. 
+            Watch <strong style="color: #bb86fc;">{{ movies_needed }}</strong> more to unlock our AI-powered recommendation engine!
+        </p>
+        <div style="background-color: #1a1a1a; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                {% for i in "x"|ljust:watched_movies_count %}
+                    <div style="width: 20px; height: 20px; background-color: #bb86fc; border-radius: 50%;"></div>
+                {% endfor %}
+                {% for i in "x"|ljust:movies_needed %}
+                    <div style="width: 20px; height: 20px; background-color: #444; border-radius: 50%; border: 2px dashed #bb86fc;"></div>
+                {% endfor %}
+            </div>
+            <p style="margin-top: 0.5rem; color: #b0b0b0; font-size: 0.9rem;">
+                {{ watched_movies_count }}/{{ min_movies_required }} movies watched
+            </p>
+        </div>
+        <a href="/your-movies/" class="btn btn-primary mt-3" style="background: linear-gradient(135deg, #6200ea 0%, #bb86fc 100%); border: none; padding: 0.7rem 2rem; font-weight: 600;">
+            Rate More Movies
+        </a>
+    </div>
+    {% elif error %}
+    <div class="alert alert-danger text-center" style="background-color: #2a2a2a; border: 2px solid #ff6b6b; color: #ff6b6b;">
+        <h4>Oops! Something went wrong</h4>
+        <p>{{ error }}</p>
+        <button onclick="fetchRecommendations()" class="btn btn-primary mt-2" style="background: linear-gradient(135deg, #6200ea 0%, #bb86fc 100%); border: none;">
+            Try Again
+        </button>
+    </div>
+    {% endif %}
+    
+    <div id="loader" class="loader" style="display:none;"></div>
+    <div id="errorMsg" class="empty-msg" style="display:none;"></div>
+    <div id="insufficientData" class="empty-msg" style="display:none;"></div>
+    
+    {% if recommendations %}
+    <div class="text-center mb-4">
+        <p style="color: #e0e0e0; font-size: 1.1rem;">
+            Showing {{ recommendations|length }} movies recommended for you based on your viewing history
+        </p>
+    </div>
+    {% endif %}
+    
+    <div id="recGrid" class="rec-grid">
+        {% for movie in recommendations %}
+        <div class="movie-card rec-card">
+            <img src="{{ movie.poster }}" class="movie-poster" alt="{{ movie.title }}" onerror="this.src='https://via.placeholder.com/270x350/1e1e1e/bb86fc?text=No+Image'">
+            <div class="p-3">
+                <div class="movie-title">{{ movie.title }}</div>
+                <div class="mb-2">
+                    {% for genre in movie.genres %}
+                        <span class='badge badge-genre'>{{ genre }}</span>
+                    {% endfor %}
+                </div>
+                
+                <div style="color:#b0b0b0;font-size:1rem;">{{ movie.release_date|slice:":4" }} {% if movie.runtime %}| {{ movie.runtime }} min{% endif %}</div>
+                <div style="color:#b0b0b0;font-size:.95rem;">Director: {{ movie.director|default:"N/A" }}</div>
+                <div style="color:#b0b0b0;font-size:.95rem;">Writer: {{ movie.writer|default:"N/A" }}</div>
+                <div style="color:#b0b0b0;font-size:.95rem;">Rating: {{ movie.rating|default:"N/A" }}</div>
+                <div style="color:#b0b0b0;font-size:.95rem;">{{ movie.overview|truncatechars:100 }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function logout() {
+  fetch('/logout/', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(() => { window.location.href = '/login'; });
+}
+
+function showLoader(show) {
+    document.getElementById('loader').style.display = show ? '' : 'none';
+}
+
+function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.style.display = msg ? '' : 'none';
+    el.textContent = msg || '';
+}
+
+function showInsufficientData(data) {
+    const el = document.getElementById('insufficientData');
+    if (data) {
+        el.style.display = '';
+        el.innerHTML = `
+            <div style="background-color: #2a2a2a; border: 2px solid #bb86fc; border-radius: 12px; padding: 2rem; color: #e0e0e0;">
+                <h4 style="color: #bb86fc; margin-bottom: 1rem;">Almost Ready for Personalized Recommendations!</h4>
+                <p style="font-size: 1.1rem; margin-bottom: 1rem;">
+                    You've watched <strong style="color: #bb86fc;">${data.watched_movies_count}</strong> movies. 
+                    Watch <strong style="color: #bb86fc;">${data.movies_needed}</strong> more to unlock our AI-powered recommendation engine!
+                </p>
+                <div style="background-color: #1a1a1a; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        ${'<div style="width: 20px; height: 20px; background-color: #bb86fc; border-radius: 50%;"></div>'.repeat(data.watched_movies_count)}
+                        ${'<div style="width: 20px; height: 20px; background-color: #444; border-radius: 50%; border: 2px dashed #bb86fc;"></div>'.repeat(data.movies_needed)}
+                    </div>
+                    <p style="margin-top: 0.5rem; color: #b0b0b0; font-size: 0.9rem;">
+                        ${data.watched_movies_count}/10 movies watched
+                    </p>
+                </div>
+                <a href="/your-movies/" class="btn btn-primary mt-3" style="background: linear-gradient(135deg, #6200ea 0%, #bb86fc 100%); border: none; padding: 0.7rem 2rem; font-weight: 600; text-decoration: none; color: white; border-radius: 25px; display: inline-block;">
+                    Rate More Movies
+                </a>
+            </div>
+        `;
+    } else {
+        el.style.display = 'none';
+    }
+}
+
+function renderRecommendations(data) {
+    const grid = document.getElementById('recGrid');
+    const recs = data.recommendations || [];
+    
+    if (!recs.length) {
+        showError('No recommendations found. Try watching and rating more movies!');
+        return;
+    }
+    
+    // Add header showing recommendation type
+    const header = document.createElement('div');
+    header.className = 'text-center mb-3';
+    header.innerHTML = `
+        <p style="color: #b0b0b0; font-size: 1rem;">
+            ${data.ml_used ? 
+                '✨ AI-powered recommendations based on your viewing history' : 
+                '📊 Genre-based recommendations (more data needed for AI predictions)'
+            }
+        </p>
+    `;
+    grid.appendChild(header);
+    
+    showError('');
+    recs.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'movie-card rec-card';
+        card.innerHTML = `
+            <img src="${m.poster}" class="movie-poster" alt="${m.title}" onerror="this.src='https://via.placeholder.com/270x350/1e1e1e/bb86fc?text=No+Image'">
+            <div class="p-3">
+                <div class="movie-title">${m.title}</div>
+                <div class="mb-2">
+                    ${(m.genres||[]).map(g=>`<span class='badge badge-genre'>${g}</span>`).join(' ')}
+                </div>
+                <div style="color:#b0b0b0;font-size:1rem;">${m.release_date ? m.release_date.substring(0,4) : ''} ${m.runtime ? '| ' + m.runtime + ' min' : ''}</div>
+                <div style="color:#b0b0b0;font-size:.95rem;">Director: ${m.director||'N/A'}</div>
+                <div style="color:#b0b0b0;font-size:.95rem;">Writer: ${m.writer||'N/A'}</div>
+                <div style="color:#b0b0b0;font-size:.95rem;">Rating: ${m.overall_rating ? m.overall_rating.toFixed(1) : 'N/A'}</div>
+                <div style="color:#b0b0b0;font-size:.95rem;">${m.overview ? m.overview.substring(0,100)+'...' : ''}</div>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function fetchRecommendations() {
+    showLoader(true);
+    showError('');
+    showInsufficientData(null);
+    document.getElementById('recGrid').innerHTML = '';
+    
+    fetch('/api/recommendations/get/')
+        .then(r => r.json())
+        .then(data => {
+            showLoader(false);
+            if (!data.success) {
+                if (data.movies_needed) {
+                    showInsufficientData(data);
+                } else {
+                    showError(data.message || data.error || 'Could not load recommendations.');
+                }
+                return;
+            }
+            renderRecommendations(data);
+        })
+        .catch(err => {
+            console.error('Recommendations fetch error:', err);
+            showLoader(false);
+            showError('Could not load recommendations. Please try again later.');
+        });
+}
+
+// Only fetch recommendations via AJAX if not already rendered server-side
+document.addEventListener('DOMContentLoaded', function() {
+    const existingRecommendations = document.querySelectorAll('#recGrid .movie-card').length;
+    const existingInsufficientData = document.querySelector('.alert');
+    
+    // If no server-side content, fetch via AJAX
+    if (!existingRecommendations && !existingInsufficientData) {
+        fetchRecommendations();
+    }
+});
+</script>
+{% endblock %} 

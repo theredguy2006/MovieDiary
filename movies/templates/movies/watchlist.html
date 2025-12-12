@@ -1,0 +1,76 @@
+{% extends 'movies/base.html' %}
+{% block title %}Your Watchlist - Movie Diary{% endblock %}
+{% block extra_head %}
+    <style>
+        .movie-card { background: #1e1e1e; border: 1px solid #333; border-radius: 15px; overflow: hidden; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.4s; cursor: pointer; }
+        .movie-card:hover { transform: translateY(-8px); box-shadow: 0 12px 32px rgba(187,134,252,0.2); border-color: #bb86fc !important; }
+        .movie-poster { width: 100%; height: 320px; object-fit: cover; background: #222; border-bottom: 2px solid #bb86fc; display: block; }
+        .movie-title { color: #bb86fc; font-size: 1.4rem; font-weight: 800; margin-bottom: 0.7rem; letter-spacing: 0.01em; line-height: 1.4; text-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+        .release-date { color: #b0b0b0; font-size: 1.1rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; }
+        .remove-btn { background: #bb86fc; color: #fff; border: none; border-radius: 25px; padding: 0.5rem 1.5rem; font-weight: 700; margin-top: 1rem; transition: background 0.2s; font-size: 1.1rem; letter-spacing: 0.01em; }
+        .remove-btn:hover { background: #6200ea; }
+        .no-movies { text-align: center; color: #bb86fc; font-size: 1.4rem; margin-top: 3rem; font-weight: 700; letter-spacing: 0.01em; }
+    </style>
+{% endblock %}
+{% block content %}
+      </button>
+<div class="container">
+    <h2 class="text-center mb-4" style="color:#bb86fc;">Your Watchlist</h2>
+    <div id="moviesGrid" class="row"></div>
+    <div class="no-movies" id="noMovies" style="display:none;">Your watchlist is empty. Add movies to keep track of what you want to watch!</div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function fetchWatchlist() {
+    fetch('/api/watchlist/')
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success || !data.movies.length) {
+                document.getElementById('moviesGrid').innerHTML = '';
+                document.getElementById('noMovies').style.display = '';
+                return;
+            }
+            document.getElementById('noMovies').style.display = 'none';
+            renderMovies(data.movies);
+        })
+        .catch(() => {
+            document.getElementById('moviesGrid').innerHTML = '';
+            document.getElementById('noMovies').style.display = '';
+        });
+}
+function renderMovies(movies) {
+    const grid = document.getElementById('moviesGrid');
+    grid.innerHTML = '';
+    movies.forEach(m => {
+        const col = document.createElement('div');
+        col.className = 'col-lg-4 col-md-6 col-sm-12 mb-4';
+        col.innerHTML = `<div class='movie-card'>
+            <img src='${m.poster || 'https://via.placeholder.com/300x450/1e1e1e/bb86fc?text=No+Image'}' class='movie-poster' alt='${m.title}' onerror="this.src='https://via.placeholder.com/300x450/1e1e1e/bb86fc?text=No+Image'">
+            <div class='p-4'>
+                <div class='movie-title'>${m.title}</div>
+                <div class='release-date mb-2'>${m.release_date ? 'Release: ' + m.release_date : ''}</div>
+                <div style='color:#b0b0b0;font-size:1rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;'>${m.description || 'No description available.'}</div>
+                <button class='remove-btn' onclick='removeFromWatchlist(${m.id || m.movie_id})'>Remove</button>
+            </div>
+        </div>`;
+        grid.appendChild(col);
+    });
+}
+function removeFromWatchlist(movieId) {
+    fetch('/api/watchlist/remove/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tmdb_id: movieId })
+    }).then(r=>r.json()).then(data => {
+        if (data.success) fetchWatchlist();
+        else alert(data.error);
+    });
+}
+fetchWatchlist();
+function logout() {
+  fetch('/logout/', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(() => { window.location.href = '/login'; });
+}
+</script>
+{% endblock %} 

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Movie Diary - Track, rate, and discover movies with personalized recommendations">
+    <title>{% block title %}Movie Diary{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Root Variables for Accessibility */
+        :root {
+            --primary-purple: #bb86fc;
+            --secondary-purple: #a66ffc;
+            --background-dark: #121212;
+            --surface-dark: #1e1e1e;
+            --surface-light: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --text-tertiary: #b0b0b0;
+            --border-color: #444;
+            --error-color: #ff6b6b;
+            --success-color: #4caf50;
+            --focus-ring: 0 0 0 3px rgba(187, 134, 252, 0.5);
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+        
+        /* Base Typography - Enhanced for Accessibility */
+        body { 
+            background: var(--background-dark); 
+            color: var(--text-secondary); 
+            min-height: 100vh; 
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; 
+            font-size: 18px; /* Increased base font size */
+            line-height: 1.7; /* Improved line height for readability */
+            letter-spacing: 0.02em; /* Slight letter spacing for clarity */
+        }
+        
+        /* Enhanced Typography Scale */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: var(--text-primary);
+            line-height: 1.3;
+            letter-spacing: -0.01em;
+        }
+        h1 { font-size: 3rem; margin-bottom: 1.5rem; }
+        h2 { font-size: 2.5rem; margin-bottom: 1.3rem; }
+        h3 { font-size: 2rem; margin-bottom: 1.2rem; }
+        h4 { font-size: 1.75rem; margin-bottom: 1.1rem; }
+        h5 { font-size: 1.5rem; margin-bottom: 1rem; }
+        h6 { font-size: 1.25rem; margin-bottom: 1rem; }
+        
+        /* Enhanced paragraph and text styling */
+        p, div:not(.container):not(.row):not(.col), span, label {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        /* Strong contrast for important text */
+        .text-emphasis {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        /* Focus Management for Accessibility */
+        *:focus {
+            outline: none;
+            box-shadow: var(--focus-ring);
+            border-color: var(--primary-purple) !important;
+        }
+        
+        /* Enhanced Navbar */
+        .navbar, .footer { 
+            background: linear-gradient(135deg, var(--surface-dark) 0%, var(--surface-light) 100%); 
+        }
+        .navbar-brand, .footer-link, .genre-btn.active, .carousel-caption h3 { 
+            color: var(--primary-purple) !important; 
+        }
+        .navbar-brand:hover, .footer-link:hover { 
+            color: var(--secondary-purple) !important; 
+        }
+        .nav-link:hover { 
+            color: var(--primary-purple) !important; 
+        }
+        
+        /* Enhanced Search Button */
+        .search-btn { 
+            background: var(--primary-purple); 
+            border: none; 
+            color: white; 
+            border-radius: 25px; 
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            min-width: 100px;
+        }
+        .search-btn:hover { 
+            background: var(--secondary-purple); 
+            transform: translateY(-1px);
+        }
+        
+        /* Footer Links */
+        .footer a { 
+            color: var(--primary-purple); 
+            text-decoration: none; 
+            margin: 0 0.75rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        .footer a:hover { 
+            text-decoration: underline; 
+            color: var(--secondary-purple);
+        }
+        
+        /* Clean Navbar Design */
+        .navbar {
+            background-color: #1e1e1e !important;
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 0 !important;
+            border-bottom: 1px solid rgba(187, 134, 252, 0.13) !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+            position: static !important;
+            z-index: 1000 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        .container-fluid {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+            gap: 0.2rem !important;
+            min-height: 0 !important;
+        }
+        .navbar-brand {
+            display: flex !important;
+            align-items: center !important;
+            color: #e0e0e0 !important;
+            font-size: 1.2rem !important;
+            font-weight: 700 !important;
+            padding: 0 !important;
+            text-decoration: none !important;
+            letter-spacing: 0.01em;
+            outline: none !important;
+            margin: 0 1.5rem 0 0 !important;
+            line-height: 1 !important;
+            height: 56px !important;
+        }
+        .navbar-brand img {
+            width: 56px !important;
+            height: 56px !important;
+            border-radius: 50% !important;
+            object-fit: cover !important;
+            background: var(--surface-light);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+            margin: 0 !important;
+            display: block !important;
+        }
+        .navbar-title-text {
+            color: var(--primary-purple) !important;
+            font-size: 1.2rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.01em;
+            margin: 0 !important;
+            line-height: 1 !important;
+            padding: 0 !important;
+            height: 56px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        .navbar-center-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 56px;
+        }
+        .navbar-nav {
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            gap: 3rem !important;
+            width: auto !important;
+            margin: 0 !important;
+            min-height: 0 !important;
+        }
+        .nav-item {
+            margin: 0 !important;
+        }
+        .nav-link {
+            color: #e0e0e0 !important;
+            font-size: 1.25rem !important;
+            font-weight: 600 !important;
+            padding: 0.5rem 2rem !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.15em !important;
+            transition: color 0.15s, background 0.15s !important;
+            text-decoration: none !important;
+            border-radius: 6px !important;
+            outline: none !important;
+            line-height: 1.2 !important;
+            height: 56px !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+        .nav-link:focus {
+            background: rgba(187, 134, 252, 0.13) !important;
+            color: var(--primary-purple) !important;
+            box-shadow: 0 0 0 1.5px var(--primary-purple);
+        }
+        .nav-link:hover {
+            color: var(--primary-purple) !important;
+            background: rgba(187, 134, 252, 0.08) !important;
+        }
+        .search-bar {
+            position: relative !important;
+            width: 220px !important;
+            min-width: 120px !important;
+            margin: 0 3rem !important;
+            flex: 0 0 220px !important;
+            display: flex !important;
+            align-items: center !important;
+            height: 56px !important;
+        }
+        .search-bar input {
+            background-color: #333 !important;
+            color: #e0e0e0 !important;
+            border: 1.5px solid #bb86fc !important;
+            border-radius: 10px !important;
+            padding: 0.5rem 1.2rem !important;
+            width: 100% !important;
+            font-size: 1.15rem !important;
+            outline: none !important;
+            line-height: 1.2 !important;
+            height: 44px !important;
+        }
+        .search-bar input:focus {
+            background-color: #444 !important;
+            border-color: #bb86fc !important;
+            box-shadow: 0 0 4px rgba(187, 134, 252, 0.4) !important;
+        }
+        .right-logo {
+            display: flex !important;
+            align-items: center !important;
+            position: static !important;
+            right: auto !important;
+            margin: 0 0 0 1.5rem !important;
+            height: 56px !important;
+        }
+        .dropdown-toggle {
+            outline: none !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+        .dropdown-toggle:focus {
+            box-shadow: 0 0 0 1.5px var(--primary-purple);
+        }
+        .dropdown-menu {
+            font-size: 0.95rem !important;
+        }
+        .dropdown img#userPfp {
+            width: 54px !important;
+            height: 54px !important;
+            border-radius: 50% !important;
+            object-fit: cover !important;
+            border: 1px solid rgba(187, 134, 252, 0.13) !important;
+            margin: 0 !important;
+            display: block !important;
+        }
+        @media (max-width: 900px) {
+            .container-fluid { padding: 0 !important; }
+            .navbar-brand { font-size: 1rem !important; height: 44px !important; margin-right: 0.7rem !important; }
+            .navbar-title-text { font-size: 1rem !important; height: 44px !important; }
+            .navbar-brand img { width: 44px !important; height: 44px !important; }
+            .dropdown img#userPfp { width: 42px !important; height: 42px !important; }
+            .search-bar { width: 120px !important; min-width: 60px !important; margin: 0 1.5rem !important; height: 44px !important; }
+            .search-bar input { font-size: 1rem !important; height: 36px !important; }
+            .navbar-nav { gap: 1.5rem !important; }
+            .nav-link { font-size: 1.1rem !important; padding: 0.4rem 1.2rem !important; }
+            .right-logo { margin-left: 0.7rem !important; height: 44px !important; }
+        }
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column !important; align-items: stretch !important; }
+            .container-fluid { flex-direction: column !important; gap: 0 !important; padding: 0 !important; }
+            .navbar-brand { justify-content: center !important; width: 100% !important; height: 44px !important; margin-right: 0 !important; }
+            .navbar-title-text { height: 44px !important; }
+            .navbar-brand img { width: 44px !important; height: 44px !important; }
+            .dropdown img#userPfp { width: 42px !important; height: 42px !important; }
+            .navbar-center-group { flex-direction: column; gap: 0.7rem; }
+            .navbar-nav { width: 100% !important; justify-content: center !important; gap: 0.7rem !important; }
+            .nav-link { font-size: 1rem !important; padding: 0.3rem 0.7rem !important; }
+            .search-bar { width: 100% !important; min-width: 0 !important; margin: 1.2rem 0 !important; }
+            .search-bar input { font-size: 0.95rem !important; height: 36px !important; }
+            .right-logo { justify-content: center !important; width: 100% !important; margin: 0 !important; height: 44px !important; }
+        }
+        
+        /* Updated Dropdown Styles */
+        .dropdown-menu { 
+            background-color: #333 !important; 
+            border: 1px solid rgba(187, 134, 252, 0.3) !important;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3) !important;
+            margin-top: 0.5rem !important;
+            border-radius: 8px !important;
+            min-width: 180px !important;
+        }
+        .dropdown-item { 
+            color: #e0e0e0 !important; 
+            padding: 0.75rem 1.25rem !important;
+            font-size: 0.9rem !important;
+            font-weight: 400 !important;
+            transition: all 0.3s ease !important;
+        }
+        .dropdown-item:hover, .dropdown-item:focus { 
+            background-color: #6200ea !important; 
+            color: #fff !important; 
+        }
+        .dropdown-divider { 
+            border-color: rgba(187, 134, 252, 0.3) !important; 
+            margin: 0.5rem 0 !important;
+        }
+        .dropdown-toggle::after {
+            display: none !important;
+        }
+        .dropdown img {
+            width: 42px !important;
+            height: 42px !important;
+            border-radius: 50% !important;
+            object-fit: cover !important;
+            border: 2px solid rgba(187, 134, 252, 0.4) !important;
+            transition: all 0.3s ease !important;
+        }
+        .dropdown img:hover {
+            border-color: #bb86fc !important;
+            box-shadow: 0 0 10px rgba(187, 134, 252, 0.5) !important;
+            transform: scale(1.05) !important;
+        }
+        
+        /* Compact Button Styles */
+        .btn {
+            font-size: 0.8rem;
+            font-weight: 400;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            transition: var(--transition);
+            border: 1px solid rgba(187, 134, 252, 0.3);
+            min-height: 32px;
+            letter-spacing: 0.01em;
+            background: rgba(187, 134, 252, 0.1);
+            color: var(--primary-purple);
+        }
+        .btn:hover, .btn:focus {
+            background: rgba(187, 134, 252, 0.2);
+            border-color: var(--primary-purple);
+            color: var(--primary-purple);
+            transform: none;
+            box-shadow: 0 1px 4px rgba(187, 134, 252, 0.3);
+        }
+        
+        /* Compact Form Controls */
+        .form-control, .form-select {
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            background: rgba(66, 66, 66, 0.8);
+            border: 1px solid rgba(187, 134, 252, 0.3);
+            color: #e0e0e0;
+            transition: var(--transition);
+            min-height: 32px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(66, 66, 66, 0.95);
+            border-color: var(--primary-purple);
+            color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(187, 134, 252, 0.2);
+        }
+        .form-control::placeholder {
+            color: #aaaaaa;
+            font-size: 0.75rem;
+        }
+        
+        /* Enhanced Card Styles */
+        .card {
+            background: var(--surface-light);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            transition: var(--transition);
+        }
+        .card:hover {
+            border-color: var(--primary-purple);
+            box-shadow: 0 8px 25px rgba(187, 134, 252, 0.2);
+        }
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+        .card-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+        
+        /* Compact Search Input */
+        .search-btn {
+            background: #bb86fc !important;
+            border: none !important;
+            color: white !important;
+            border-radius: 20px !important;
+            font-size: 0.9rem !important;
+            font-weight: 500 !important;
+            padding: 0.6rem 1.25rem !important;
+            margin-left: 0.5rem !important;
+            transition: all 0.3s ease !important;
+        }
+        .search-btn:hover {
+            background: #a66ffc !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 12px rgba(187, 134, 252, 0.3) !important;
+        }
+        
+        /* Enhanced Footer */
+        .footer {
+            font-size: 1.1rem;
+            padding: 2.5rem 0;
+            margin-top: 3rem;
+            border-top: 2px solid var(--border-color);
+        }
+        .footer p {
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        /* Enhanced Link Styling */
+        a {
+            color: var(--primary-purple);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        a:hover, a:focus {
+            color: var(--secondary-purple);
+            text-decoration: underline;
+        }
+        
+        /* High Contrast Mode Support */
+        @media (prefers-contrast: high) {
+            :root {
+                --text-primary: #ffffff;
+                --text-secondary: #ffffff;
+                --border-color: #666;
+            }
+            .card, .form-control, .dropdown-menu {
+                border-width: 3px;
+            }
+        }
+        
+        /* Reduced Motion Support */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body { font-size: 16px; }
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 2rem; }
+            h3 { font-size: 1.75rem; }
+            .navbar { 
+                min-height: 70px !important; 
+                padding: 0.8rem 0 !important; 
+            }
+            .navbar .container-fluid { 
+                padding: 0 1rem !important; 
+                flex-direction: column !important;
+                gap: 1.2rem !important;
+            }
+            .navbar-nav { 
+                width: 100% !important; 
+                justify-content: center !important;
+                margin: 0.5rem 0 !important;
+                flex-wrap: wrap !important;
+            }
+            .nav-item { 
+                margin: 0.3rem 0.8rem !important; 
+            }
+            .nav-link {
+                font-size: 0.95rem !important;
+                padding: 0.6rem 0.9rem !important;
+                letter-spacing: 0.5px !important;
+            }
+            .search-bar { 
+                position: static !important; 
+                transform: none !important; 
+                width: 100% !important; 
+                max-width: 450px !important;
+                margin: 0.8rem 0 !important;
+            }
+            .search-bar input {
+                font-size: 1rem !important;
+                padding: 0.8rem 1.2rem !important;
+            }
+            .right-logo { 
+                position: static !important; 
+                right: auto !important;
+            }
+            .navbar-brand {
+                font-size: 1.3rem !important;
+                margin-bottom: 0.5rem !important;
+            }
+        }
+        /* --- Navbar Brand Responsive Fix --- */
+        .navbar-brand {
+          gap: 0.5rem;
+          padding: 0;
+          margin-right: 1.5rem;
+        }
+        .navbar-title-text {
+          color: var(--primary-purple);
+          font-weight: 700;
+          font-size: 1.2rem;
+          margin-bottom: 0;
+          line-height: 1;
+        }
+        @media (max-width: 900px) {
+          .navbar-brand img {
+            width: 36px !important;
+            height: 36px !important;
+          }
+          .navbar-title-text {
+            font-size: 1rem;
+          }
+        }
+        @media (max-width: 600px) {
+          .navbar-brand {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.2rem;
+            margin-right: 0.5rem;
+          }
+          .navbar-title-text {
+            font-size: 0.95rem;
+            margin-top: 0.2rem;
+          }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark" role="navigation" aria-label="Main navigation">
+  <div class="container-fluid">
+    <!-- Brand: Logo + Site Name -->
+    <a class="navbar-brand d-flex align-items-center" href="/home/" aria-label="Movie Diary Home">
+      <img src="/assets/logo/logo.jpeg" alt="Movie Diary Logo" class="me-2" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
+      <span class="navbar-title-text fw-bold fs-4 mb-0">Movie Diary</span>
+    </a>
+    <div class="navbar-center-group flex-grow-1 d-flex align-items-center justify-content-center">
+      <ul class="navbar-nav" role="menubar">
+        <li class="nav-item" role="none">
+          <a class="nav-link" href="/home/" role="menuitem" aria-label="Go to Home page">HOME</a>
+        </li>
+        <li class="nav-item" role="none">
+          <a class="nav-link" href="/your-movies/" role="menuitem" aria-label="View your watched movies">YOUR MOVIES</a>
+        </li>
+        <li class="nav-item" role="none">
+          <a class="nav-link" href="/watchlist/" role="menuitem" aria-label="View your watchlist">WATCHLIST</a>
+        </li>
+        <li class="nav-item" role="none">
+          <a class="nav-link" href="/recommendations/" role="menuitem" aria-label="Get movie recommendations">RECOMMENDATIONS</a>
+        </li>
+      </ul>
+      <div class="search-bar ms-3">
+        <form id="searchForm" role="search" aria-label="Movie search">
+          <label for="searchInput" class="visually-hidden">Search for movies</label>
+          <input class="form-control" id="searchInput" type="search" 
+                 placeholder="Search for movies..." aria-label="Enter movie title to search" 
+                 aria-describedby="searchHelp">
+          <div id="searchHelp" class="visually-hidden">
+            Enter a movie title and press Enter to find movies
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="right-logo d-flex align-items-center">
+      <div class="dropdown">
+        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" 
+           id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false" 
+           aria-label="User menu" style="text-decoration: none;">
+          <img id="userPfp" src="/assets/pfp/default.jpeg" alt="User profile picture" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover;">
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown" 
+            role="menu" aria-label="User account options">
+          <li role="none">
+            <a class="dropdown-item" href="/account/" role="menuitem" 
+               aria-label="View and edit account information">Account Info</a>
+          </li>
+          <li role="none">
+            <a class="dropdown-item" href="/contact/" role="menuitem" 
+               aria-label="Contact support">Contact</a>
+          </li>
+          <li role="none"><hr class="dropdown-divider"></li>
+          <li role="none">
+            <a class="dropdown-item" href="#" onclick="logout()" role="menuitem" 
+               aria-label="Sign out of your account">Logout</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+<main id="main-content" role="main" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+<footer class="footer mt-5 py-3" role="contentinfo" aria-label="Site footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <p class="text-emphasis">&copy; 2025 Movie Diary</p>
+                <p>Your personal movie tracking and discovery platform</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <nav aria-label="Footer navigation">
+                    <a href="#" aria-label="Read our privacy policy">Privacy Policy</a> | 
+                    <a href="#" aria-label="Read our terms of service">Terms of Service</a>
+                </nav>
+                <div class="mt-2">
+                    <span>Follow us on:</span>
+                    <a href="#" aria-label="Follow us on Facebook" class="ms-2">Facebook</a>,
+                    <a href="#" aria-label="Follow us on Twitter" class="ms-1">Twitter</a>,
+                    <a href="#" aria-label="Follow us on Instagram" class="ms-1">Instagram</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Initialize user profile picture and search functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Load user profile picture
+    fetch('/api/account-info/')
+        .then(r => r.json())
+        .then(data => {
+            if (data.success && data.pfp) {
+                document.getElementById('userPfp').src = '/' + data.pfp;
+            }
+        })
+        .catch(() => {
+            // Keep default profile picture if API fails
+        });
+
+    // Search functionality
+    const searchForm = document.getElementById('searchForm');
+    const searchInput = document.getElementById('searchInput');
+    
+    if (searchForm && searchInput) {
+        // Check if we're on homepage and handle URL search parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchParam = urlParams.get('search');
+        if (searchParam && window.location.pathname === '/home/') {
+            searchInput.value = searchParam;
+            // Trigger the homepage search if available
+            if (typeof window.triggerSearch === 'function') {
+                window.triggerSearch(searchParam);
+            }
+        }
+        
+        searchForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const query = searchInput.value.trim();
+            if (query) {
+                // If we're on homepage, trigger search directly
+                if (window.location.pathname === '/home/' && typeof window.triggerSearch === 'function') {
+                    window.triggerSearch(query);
+                } else {
+                    // Navigate to homepage with search query
+                    window.location.href = `/home/?search=${encodeURIComponent(query)}`;
+                }
+            }
+        });
+        
+        // Handle Enter key in search input
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const query = searchInput.value.trim();
+                if (query) {
+                    // If we're on homepage, trigger search directly
+                    if (window.location.pathname === '/home/' && typeof window.triggerSearch === 'function') {
+                        window.triggerSearch(query);
+                    } else {
+                        // Navigate to homepage with search query
+                        window.location.href = `/home/?search=${encodeURIComponent(query)}`;
+                    }
+                }
+            }
+        });
+    }
+});
+
+// Global logout function
+function logout() {
+    // Get CSRF token
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                     document.querySelector('meta[name=csrf-token]')?.getAttribute('content');
+    
+    fetch('/logout/', { 
+        method: 'POST', 
+        headers: { 
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': csrfToken || getCookie('csrftoken')
+        } 
+    }).then(() => { 
+        window.location.href = '/login/'; 
+    });
+}
+
+// Helper function to get CSRF cookie
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html> 

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Movie Diary - Sign Up</title>
+    <style>
+        :root {
+            --bg-primary: #121212;
+            --surface-primary: #1e1e1e;
+            --surface-secondary: #333;
+            --surface-dark: #1a1a1a;
+            --surface-light: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --text-tertiary: #b0b0b0;
+            --primary-purple: #bb86fc;
+            --secondary-purple: #9c4dcc;
+            --border-primary: #444;
+            --border-color: #444;
+            --error-color: #ff6b6b;
+            --success-color: #4caf50;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+            --focus-ring: 0 0 0 3px rgba(187, 134, 252, 0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+        .signup-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; flex: 1; }
+        .main-container { max-width: 450px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+        .card { background: var(--surface-dark); padding: 2.5rem; border-radius: var(--border-radius); box-shadow: 0 10px 40px rgba(0,0,0,0.6); margin-bottom: 2rem; border: 2px solid var(--border-color); transition: var(--transition); width: 100%; max-width: 450px; }
+        .card:focus-within { border-color: var(--primary-purple); box-shadow: 0 10px 40px rgba(187, 134, 252, 0.2); }
+        .logo { width: 180px; height: auto; margin-bottom: 1.5rem; display: block; margin-left: auto; margin-right: auto; border-radius: var(--border-radius); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .title { text-align: center; margin-bottom: 2rem; font-size: 2.2rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+        .form-group { margin-bottom: 1.5rem; text-align: left; }
+        .label { display: block; margin-bottom: 0.75rem; color: var(--text-secondary); font-size: 1.1rem; font-weight: 600; letter-spacing: 0.02em; }
+        .input { width: 100%; padding: 1rem 1.25rem; background: var(--surface-light); color: var(--text-secondary); border: 2px solid var(--border-color); border-radius: 25px; font-size: 1.1rem; outline: none; transition: var(--transition); box-sizing: border-box; min-height: 48px; font-family: inherit; }
+        .input:focus { border-color: var(--primary-purple); box-shadow: var(--focus-ring); background: var(--surface-light); color: var(--text-primary); }
+        .input::placeholder { color: var(--text-tertiary); font-size: 1rem; }
+        .input-error { border-color: var(--error-color); background: rgba(255, 107, 107, 0.05); }
+        .error-text { color: var(--error-color); font-size: 1rem; margin-top: 0.75rem; margin-left: 1rem; font-weight: 500; display: flex; align-items: center; }
+        .error-text::before { content: "\26a0"; margin-right: 0.5rem; font-size: 1.1rem; }
+        .submit-btn { width: 100%; padding: 1rem; background: linear-gradient(135deg, #6200ea 0%, var(--primary-purple) 100%); color: white; border: none; border-radius: 25px; font-size: 1.2rem; font-weight: 700; cursor: pointer; transition: var(--transition); margin-bottom: 1.5rem; min-height: 48px; letter-spacing: 0.02em; text-transform: uppercase; }
+        .submit-btn:disabled { background: #666; cursor: not-allowed; opacity: 0.7; }
+        .submit-btn:hover:not(:disabled), .submit-btn:focus:not(:disabled) { background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple) 100%); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(187, 134, 252, 0.4); }
+        .divider { border: none; border-top: 2px solid var(--border-color); margin: 2rem 0; position: relative; }
+        .divider::after { content: "or"; position: absolute; top: -0.75rem; left: 50%; transform: translateX(-50%); background: var(--surface-dark); color: var(--text-tertiary); padding: 0 1rem; font-size: 1rem; font-weight: 600; }
+        .login-section { text-align: center; }
+        .login-text { margin-bottom: 1.5rem; color: var(--text-secondary); font-size: 1.1rem; }
+        .login-btn { width: 100%; padding: 1rem; background: transparent; color: var(--text-secondary); border: 2px solid var(--border-color); border-radius: 25px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: var(--transition); min-height: 48px; }
+        .login-btn:hover, .login-btn:focus { background: var(--surface-light); border-color: var(--primary-purple); color: var(--primary-purple); transform: translateY(-2px); }
+        footer { background: var(--surface-dark); color: var(--text-secondary); padding: 2rem; text-align: center; width: 100%; margin-top: 2rem; border-top: 2px solid var(--border-color); }
+        .footer-links { color: var(--primary-purple); text-decoration: none; margin: 0 1rem; font-weight: 500; transition: var(--transition); }
+        .footer-links:hover, .footer-links:focus { color: var(--secondary-purple); text-decoration: underline; }
+        .footer-text { margin-bottom: 1rem; font-size: 1.1rem; line-height: 1.6; }
+        @media (max-width: 768px) { .signup-container { padding: 1rem; min-height: 100vh; } .main-container { font-size: 16px; max-width: 100%; } .card { padding: 2rem; margin-bottom: 1rem; } .title { font-size: 1.8rem; } .logo { width: 150px; } }
+        @media (prefers-contrast: high) { .card, .input, .submit-btn, .login-btn { border-width: 3px; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+    </style>
+</head>
+<body style="min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+    <div class="signup-container" style="flex: 1; display: flex; align-items: center; justify-content: center; width: 100%;">
+        <div class="main-container">
+            <div class="card">
+                <img src="/assets/logo/logo.jpeg" alt="Movie Diary Logo" class="logo" />
+                <h1 class="title">Create Your Account</h1>
+                <form method="post" autocomplete="on" novalidate>
+                    {% csrf_token %}
+                    {% if errors.general %}
+                        <div class="error-text" role="alert" aria-live="polite">{{ errors.general }}</div>
+                    {% endif %}
+                    <div class="form-group">
+                        <label for="email" class="label">Email Address *</label>
+                        <input type="email" id="email" name="email" placeholder="Enter your email address" required autocomplete="email" class="input{% if errors.email %} input-error{% endif %}" value="{{ form.email|default:'' }}" aria-describedby="{% if errors.email %}email-error{% endif %}" aria-invalid="{% if errors.email %}true{% else %}false{% endif %}">
+                        {% if errors.email %}
+                            <div id="email-error" class="error-text" role="alert">{{ errors.email }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="password" class="label">Password *</label>
+                        <input type="password" id="password" name="password" placeholder="Create a password" required autocomplete="new-password" class="input{% if errors.password %} input-error{% endif %}" aria-describedby="{% if errors.password %}password-error{% endif %}" aria-invalid="{% if errors.password %}true{% else %}false{% endif %}">
+                        {% if errors.password %}
+                            <div id="password-error" class="error-text" role="alert">{{ errors.password }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm_password" class="label">Confirm Password *</label>
+                        <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required autocomplete="new-password" class="input{% if errors.confirm_password %} input-error{% endif %}" aria-describedby="{% if errors.confirm_password %}confirm-password-error{% endif %}" aria-invalid="{% if errors.confirm_password %}true{% else %}false{% endif %}">
+                        {% if errors.confirm_password %}
+                            <div id="confirm-password-error" class="error-text" role="alert">{{ errors.confirm_password }}</div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="submit-btn">Sign Up</button>
+                </form>
+                <hr class="divider" aria-hidden="true">
+                <div class="login-section">
+                    <p class="login-text">Already have an account?</p>
+                    <button type="button" class="login-btn" onclick="window.location.href='/login/'">Sign In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer style="background: var(--surface-dark); color: var(--text-secondary); padding: 1.2rem 0; text-align: center; width: 100%; margin-top: auto; border-top: 1.5px solid var(--border-color); font-size: 1.05rem;">
+        <span>&copy; {{ now|date:'Y' }} Movie Diary</span>
+        <span style="margin: 0 1.2rem;">|</span>
+        <a href="#" class="footer-links">Privacy Policy</a>
+        <span style="margin: 0 1.2rem;">|</span>
+        <a href="#" class="footer-links">Terms of Service</a>
+    </footer>
+</body>
+</html>
+ 

@@ -1,0 +1,282 @@
+{% extends 'movies/base.html' %}
+{% block title %}Movies - Movie Diary{% endblock %}
+{% block extra_head %}
+    <style>
+        .movie-card { 
+            background: #1e1e1e; 
+            border: 1px solid #333; 
+            border-radius: 15px; 
+            overflow: hidden; 
+            margin-bottom: 2rem; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+            transition: all 0.4s; 
+            cursor: pointer; 
+        }
+        .movie-card:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 12px 32px rgba(187,134,252,0.2); 
+            border-color: #bb86fc !important; 
+        }
+        .movie-poster { 
+            width: 100%; 
+            height: 320px; 
+            object-fit: cover; 
+            background: #222; 
+            border-bottom: 2px solid #bb86fc; 
+            display: block; 
+        }
+        .movie-title { 
+            color: #bb86fc; 
+            font-size: 1.6rem; /* Increased */
+            font-weight: 800; /* Bolder */
+            margin-bottom: 0.7rem; 
+            line-height: 1.4;
+            letter-spacing: 0.01em;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.18);
+        }
+        .badge-rating { 
+            background: #bb86fc; 
+            color: #fff; 
+            font-weight: 800;
+            font-size: 1.2rem; /* Increased */
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            letter-spacing: 0.04em;
+        }
+        .overall-rating { 
+            color: #b0b0b0; 
+            font-size: 1.05rem; /* Increased */
+            margin-left: 0.5rem; 
+            font-weight: 600;
+        }
+        .watched-date {
+            color: #e0e0e0;
+            font-size: 1.2rem; /* Increased */
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: rgba(187, 134, 252, 0.1);
+            padding: 0.5rem 0.8rem;
+            border-radius: 6px;
+            border-left: 3px solid #bb86fc;
+            letter-spacing: 0.01em;
+        }
+        .rewatch-badge {
+            background: #bb86fc; 
+            color: white; 
+            font-size: 1.1rem; /* Increased */
+            font-weight: 700;
+            padding: 0.4rem 0.7rem;
+            border-radius: 6px;
+            margin-left: 0.5rem;
+            letter-spacing: 0.03em;
+        }
+        .no-movies { 
+            text-align: center; 
+            color: #bb86fc; 
+            font-size: 1.4rem; /* Increased */
+            margin-top: 3rem; 
+            font-weight: 700; 
+            letter-spacing: 0.01em;
+        }
+        .remove-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+        .remove-btn:hover {
+            background: #ff5252;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+        .movie-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        .movie-info {
+            flex: 1;
+        }
+        .remove-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .remove-btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+    </style>
+{% endblock %}
+{% block content %}
+<div class="container">
+    <h2 class="text-center mb-4" style="color:#bb86fc;">Your Watched Movies</h2>
+    <div id="moviesGrid" class="row"></div>
+    <div class="no-movies" id="noMovies" style="display:none;">You haven't added any movies yet. Start watching and rating!</div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+function fetchUserMovies() {
+    fetch('/api/your-movies/')
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) {
+                document.getElementById('moviesGrid').innerHTML = '';
+                document.getElementById('noMovies').style.display = '';
+                document.getElementById('noMovies').textContent = 'Error loading your movies. Please try again.';
+                return;
+            }
+            if (!data.movies || !data.movies.length) {
+                document.getElementById('moviesGrid').innerHTML = '';
+                document.getElementById('noMovies').style.display = '';
+                document.getElementById('noMovies').textContent = 'You haven\'t added any movies yet. Start watching and rating!';
+                return;
+            }
+            document.getElementById('noMovies').style.display = 'none';
+            renderMovies(data.movies);
+        })
+        .catch((error) => {
+            console.error('Error fetching movies:', error);
+            document.getElementById('moviesGrid').innerHTML = '';
+            document.getElementById('noMovies').style.display = '';
+            document.getElementById('noMovies').textContent = 'Error loading your movies. Please try again.';
+        });
+}
+function renderMovies(movies) {
+    const grid = document.getElementById('moviesGrid');
+    grid.innerHTML = '';
+    movies.forEach((m, index) => {
+        // Count how many times this movie appears in the list
+        const sameMovieCount = movies.filter(movie => movie.id === m.id).length;
+        const currentWatchNumber = movies.filter((movie, idx) => movie.id === m.id && idx <= index).length;
+        
+        const watchedDate = m.watched_at ? new Date(m.watched_at).toLocaleString() : 'Date not available';
+        const col = document.createElement('div');
+        col.className = 'col-lg-4 col-md-6 col-sm-12 mb-4';
+        
+        // Add a re-watch indicator if this movie has been watched multiple times
+        const rewatchBadge = sameMovieCount > 1 ? 
+            `<span class="rewatch-badge">Watch #${currentWatchNumber}</span>` : '';
+        
+        col.innerHTML = `<div class='movie-card' ${sameMovieCount > 1 ? "style='border-left: 4px solid #bb86fc;'" : ""}>
+            <img src='${m.poster || 'https://via.placeholder.com/300x450/1e1e1e/bb86fc?text=No+Image'}' class='movie-poster' alt='${m.title}' onerror="this.src='https://via.placeholder.com/300x450/1e1e1e/bb86fc?text=No+Image'">
+            <div class='p-4'>
+                <div class='movie-title'>${m.title}${rewatchBadge}</div>
+                <div class='mb-3'><span class='badge-rating'>Your Rating: ${m.user_rating}/10</span></div>
+                <div class='watched-date'>Watched on: ${watchedDate}</div>
+                <div style='color:#b0b0b0;font-size:1rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;'>${m.description || 'No description available.'}</div>
+                <div class='movie-actions'>
+                    <div class='movie-info'></div>
+                    <button class='remove-btn' onclick='removeWatchedMovie(${m.entry_id}, "${m.title.replace(/'/g, "\\'")}")'>Remove</button>
+                </div>
+            </div>
+        </div>`;
+        grid.appendChild(col);
+    });
+}
+
+// Example function to add a watched movie (call this from your UI when user logs a movie)
+function addWatchedMovie(tmdb_id, rating) {
+    fetch('/api/your-movies/add/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tmdb_id, rating })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message || 'Movie logged successfully!');
+            fetchUserMovies();
+        } else if (data.already_watched) {
+            if (confirm(data.message || `You have already watched this movie ${data.watch_count || 1} time(s). Log it again?`)) {
+                // If user confirms, log it again with force=true
+                fetch('/api/your-movies/add/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tmdb_id, rating, force: true })
+                }).then(r2 => r2.json()).then(data2 => {
+                    if (data2.success) {
+                        alert(data2.message || 'Movie logged successfully!');
+                        fetchUserMovies();
+                    } else {
+                        alert(data2.error || 'Failed to log movie.');
+                    }
+                });
+            }
+        } else {
+            alert(data.error || 'Failed to log movie.');
+        }
+    });
+}
+
+function removeWatchedMovie(entry_id, title) {
+    if (confirm(`Are you sure you want to remove "${title}"? This action cannot be undone.`)) {
+        // Find the button and disable it
+        const buttons = document.querySelectorAll('.remove-btn');
+        buttons.forEach(btn => {
+            if (btn.onclick.toString().includes(entry_id.toString())) {
+                btn.disabled = true;
+                btn.textContent = 'Removing...';
+                btn.parentElement.parentElement.classList.add('loading');
+            }
+        });
+        
+        fetch('/api/your-movies/remove/', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest' 
+            },
+            body: JSON.stringify({ entry_id: entry_id })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message || 'Movie removed successfully!');
+                fetchUserMovies();
+            } else {
+                alert(data.error || 'Failed to remove movie.');
+                // Re-enable the button on error
+                buttons.forEach(btn => {
+                    if (btn.onclick.toString().includes(entry_id.toString())) {
+                        btn.disabled = false;
+                        btn.textContent = 'Remove';
+                        btn.parentElement.parentElement.classList.remove('loading');
+                    }
+                });
+            }
+        })
+        .catch((error) => {
+            console.error('Error:', error);
+            alert('An error occurred while removing the movie.');
+            // Re-enable the button on error
+            buttons.forEach(btn => {
+                if (btn.onclick.toString().includes(entry_id.toString())) {
+                    btn.disabled = false;
+                    btn.textContent = 'Remove';
+                    btn.parentElement.parentElement.classList.remove('loading');
+                }
+            });
+        });
+    }
+}
+
+fetchUserMovies();
+function logout() {
+  fetch('/logout/', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(() => { window.location.href = '/login'; });
+}
+</script>
+{% endblock %} 
